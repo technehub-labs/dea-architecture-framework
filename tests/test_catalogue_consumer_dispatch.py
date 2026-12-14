@@ -76,21 +76,22 @@ def test_dispatch_sends_one_event_per_prepared_consumer_and_reports_unprepared()
         calls.append((request.full_url, request.method, request.data))
         if request.full_url.endswith("/repos/technehub-labs/dea-catalog-roles"):
             return FakeResponse(200)
-        if request.full_url.endswith("/contents/.github/workflows/opendeam-projection.yml?ref=main"):
+        if request.full_url.endswith("/repos/technehub-labs/dea-catalog-roles/contents/.github/workflows/opendeam-projection.yml?ref=main"):
             return FakeResponse(200)
         if request.full_url.endswith("/repos/technehub-labs/dea-catalog-roles/dispatches"):
             return FakeResponse(204)
         if request.full_url.endswith("/repos/technehub-labs/dea-catalog-skills"):
             return FakeResponse(200)
-        if request.full_url.endswith("/contents/.github/workflows/opendeam-projection.yml?ref=main"):
-            return FakeResponse(404)
+        if request.full_url.endswith("/repos/technehub-labs/dea-catalog-skills/contents/.github/workflows/opendeam-projection.yml?ref=main"):
+            from urllib.error import HTTPError
+            raise HTTPError(request.full_url, 404, "not found", {}, BytesIO(b""))
         raise AssertionError(request.full_url)
 
     results = dispatch_consumers(
         sample_model(), model_ref="v0.9.3", model_commit_sha="abc123",
         source_run_id="991", token="test-token", opener=opener,
     )
-    assert [r["state"] for r in results] == ["dispatched", "dispatched"]
+    assert [r["state"] for r in results] == ["dispatched", "unprepared"]
 
 
 def test_dispatch_marks_consumer_without_receiver_unprepared():
