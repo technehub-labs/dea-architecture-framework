@@ -12,7 +12,7 @@ from project_catalogue_allocation import ProjectionError, project_pointer, rende
 
 
 def model_with(*entities):
-    return {"model": {"version": "0.9.2"}, "allocation": {"entities": list(entities)}}
+    return {"model": {"version": "0.9.3"}, "allocation": {"entities": list(entities)}}
 
 
 def role():
@@ -41,7 +41,7 @@ def base_pointer():
 
 def test_projects_role_allocation_and_lifecycle_without_changing_catalogue_status():
     result = project_pointer(model_with(role()), base_pointer(), "dea-catalog-roles")
-    assert result["metamodel"]["version"] == "v0.9.2"
+    assert result["metamodel"]["version"] == "v0.9.3"
     assert result["metamodel"]["entity_id"] == "dea:entity-role"
     assert result["metamodel"]["class_alias"] == "ROL"
     assert result["metamodel"]["layer"] == "L3"
@@ -97,7 +97,7 @@ def test_multi_entity_catalogue_projects_primary_and_additional_entities():
     assert result["metamodel"]["entity_id"] == "dea:entity-role"
     assert result["entities"][0]["entity_id"] == "dea:entity-technology"
     assert result["entities"][0]["discriminator"] == "technology_kind"
-    assert result["metamodel"]["version"] == "v0.9.2"
+    assert result["metamodel"]["version"] == "v0.9.3"
 
 
 def test_abstract_kernel_is_not_given_a_concrete_allocation():
@@ -126,7 +126,7 @@ def test_preserves_entity_extensions_only_for_matching_entity():
         "viewer_url": "https://example.test/role",
     }
     result = project_pointer(model_with(role()), pointer, "dea-catalog-roles")
-    assert result["metamodel"]["version"] == "v0.9.2"
+    assert result["metamodel"]["version"] == "v0.9.3"
     assert result["metamodel"]["legacy_ids"] == ["old-role-id"]
     assert result["metamodel"]["viewer_url"] == "https://example.test/role"
 
@@ -143,7 +143,7 @@ def test_projection_is_deterministic_and_idempotent():
     once = project_pointer(model, base_pointer(), "dea-catalog-roles")
     twice = project_pointer(model, once, "dea-catalog-roles")
     assert once == twice
-    assert render_pointer(once, "0.9.2") == render_pointer(twice, "0.9.2")
+    assert render_pointer(once, "0.9.3") == render_pointer(twice, "0.9.3")
 
 
 def test_missing_catalogue_allocation_fails():
