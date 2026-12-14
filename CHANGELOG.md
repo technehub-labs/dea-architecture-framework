@@ -7,6 +7,10 @@ ADRs (`docs/ADRs/`).
 
 ## [Unreleased]
 
+### CR-AR-FMWK-19: Independent Consumer Release-Pin Validation
+
+Strengthens the reusable consumer workflow so pointer version, checked-out model version, and workflow model_ref must agree, and the pinned release must equal the current approved OpenDEAM VERSION on main. A deliberately older pin is accepted only through an explicit, reviewed, expiring `.opendeam-pin-exception.yaml` carrying the pinned version, reason, approver, expiry date, and change reference. Adds unit tests for stale matching pins, mismatched pointer/ref, invalid and expired exceptions, and current-release success. No model semantics or model version change.
+
 ### CR-AR-FMWK-18: Explicit Orthogonal Dimension Allocation
 
 Makes the owning orthogonal allocator explicit on every dimension-allocated entity: `CON` uses `semantic-dimension`; `MTR` and the twelve measurement-programme entities use `measurement-dimension`. Extends the allocation schema and model validator to require the field for dimension entities, reject it on layer-allocated entities, and resolve every value against `architecture.orthogonal_allocators`. Adds negative controls for missing and unknown allocator IDs. This clarifies existing allocator semantics established by ADR-0002 D1 and ADR-0004 D2; no new allocator or entity reallocation is introduced. PATCH 0.9.2 → 0.9.3.
