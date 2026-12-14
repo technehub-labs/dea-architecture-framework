@@ -56,11 +56,12 @@ jobs:
         shell: bash
         run: |
           MODEL_REF="${{ steps.release.outputs.model_ref }}"
-          if [[ ! "$MODEL_REF" =~ ^v[0-9]+\\.[0-9]+\\.[0-9]+$ ]]; then
+          if [[ ! "$MODEL_REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Expected a published OpenDEAM version tag; got: $MODEL_REF" >&2
             exit 1
           fi
           git show-ref --verify --quiet "refs/tags/$MODEL_REF"
+          GH_TOKEN="${{ github.token }}" gh release view "$MODEL_REF" --json isDraft --jq 'select(.isDraft == false)' >/dev/null
 
       - uses: actions/setup-python@v5
         with:
