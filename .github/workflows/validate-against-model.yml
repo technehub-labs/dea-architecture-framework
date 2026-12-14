@@ -31,6 +31,13 @@ jobs:
       - name: Check out consumer repo
         uses: actions/checkout@v4
 
+      - name: Check out current OpenDEAM release authority
+        uses: actions/checkout@v4
+        with:
+          repository: technehub-labs/dea-architecture-framework
+          ref: main
+          path: .opendeam-current
+
       - name: Check out OpenDEAM model @ ${{ inputs.model_ref }}
         uses: actions/checkout@v4
         with:
@@ -48,4 +55,7 @@ jobs:
         run: >
           python3 .opendeam/scripts/validate_consumer.py
           --model .opendeam/model/opendeam-model.yaml
+          --approved-version-file .opendeam-current/VERSION
+          --model-ref "${{ inputs.model_ref }}"
+          --pin-exception .opendeam-pin-exception.yaml
           --pointer "${{ inputs.pointer_file }}"
