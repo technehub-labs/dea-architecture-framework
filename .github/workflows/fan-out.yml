@@ -47,10 +47,19 @@ jobs:
             echo "model_ref=${{ inputs.model_ref }}" >> "$GITHUB_OUTPUT"
           fi
 
+      # The dispatcher was introduced after v0.9.3; keep executable tooling
+      # from the workflow revision and obtain model data from the release tag.
+      - name: Check out current fan-out tooling
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: tooling
+
       - name: Check out the released OpenDEAM model
         uses: actions/checkout@v4
         with:
           ref: ${{ steps.release.outputs.model_ref }}
+          path: release-model
 
       - name: Require a semantic-version tag
         shell: bash
@@ -60,7 +69,7 @@ jobs:
             echo "Expected a published OpenDEAM version tag; got: $MODEL_REF" >&2
             exit 1
           fi
-          git show-ref --verify --quiet "refs/tags/$MODEL_REF"
+          git -C release-model show-ref --verify --quiet "refs/tags/$MODEL_REF"
           GH_TOKEN="${{ github.token }}" gh release view "$MODEL_REF" --json isDraft --jq 'select(.isDraft == false)' >/dev/null
 
       - uses: actions/setup-python@v5
