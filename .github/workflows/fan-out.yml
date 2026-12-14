@@ -30,9 +30,8 @@ jobs:
           repository: technehub-labs/dea-metamodel
           event-type: opendeam-model-changed
           client-payload: >-
-            {"model_commit_sha": "${{ github.sha }}",
-             "ref": "${{ github.ref }}",
-             "source_run_id": "${{ github.run_id }}"}
+            {"model_version": "${{ github.sha }}",
+             "ref": "${{ github.ref }}"}
 
   dispatch-catalogue-consumers:
     if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
