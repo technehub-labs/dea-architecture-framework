@@ -144,7 +144,7 @@ def dispatch_consumers(
             results.append(status)
             continue
 
-        workflow_url = f"{base}/contents/{RECEIVER_WORKFLOW}?ref=main"
+        workflow_url = f"{base}/contents/{RECEIVER_WORKFLOW}"
         workflow_status, _ = _request(workflow_url, method="GET", token=token, opener=opener)
         if workflow_status == 404:
             status.update(state="unprepared", detail=f"{RECEIVER_WORKFLOW} is not present on main")
