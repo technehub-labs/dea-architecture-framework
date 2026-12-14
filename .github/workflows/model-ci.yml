@@ -13,9 +13,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyyaml jsonschema
+      - run: pip install pyyaml jsonschema pytest
       - name: Validate OpenDEAM model (schema + integrity)
         run: python3 scripts/validate_model.py
+      - name: Test catalogue allocation projection
+        run: PYTHONPATH=scripts pytest -q tests/test_project_catalogue_allocation.py
 
   catalog-smoke-test:
     # CR-CATALOG-STRUCT-07c: detect drift between model status and
