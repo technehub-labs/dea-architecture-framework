@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from project_catalogue_allocation import ProjectionError, project_pointer, render_pointer
 
 
@@ -96,14 +100,33 @@ def test_multi_entity_catalogue_projects_primary_and_additional_entities():
     assert result["metamodel"]["version"] == "v0.9.2"
 
 
+def test_abstract_kernel_is_not_given_a_concrete_allocation():
+    kernel = {
+        "entity_id": "dea:entity-process",
+        "class_alias": "PRC",
+        "display_name": "Process",
+        "abstract": True,
+        "realized_in_layers": ["L3", "L4"],
+        "status": "proposed",
+        "catalog_repo": "dea-catalog-kernels",
+    }
+    result = project_pointer(model_with(kernel), base_pointer(), "dea-catalog-kernels")
+    assert result["metamodel"]["abstract"] is True
+    assert result["metamodel"]["realized_in_layers"] == ["L3", "L4"]
+    assert "layer" not in result["metamodel"]
+    assert "dimension" not in result["metamodel"]
+
+
 def test_preserves_entity_extensions_only_for_matching_entity():
     pointer = base_pointer()
     pointer["metamodel"] = {
+        "version": "v0.3.0",
         "entity_id": "dea:entity-role",
         "legacy_ids": ["old-role-id"],
         "viewer_url": "https://example.test/role",
     }
     result = project_pointer(model_with(role()), pointer, "dea-catalog-roles")
+    assert result["metamodel"]["version"] == "v0.9.2"
     assert result["metamodel"]["legacy_ids"] == ["old-role-id"]
     assert result["metamodel"]["viewer_url"] == "https://example.test/role"
 
