@@ -1,33 +1,79 @@
 name: fan-out
 
-# Dispatches a model-changed event to direct consumers when the model changes
-# on main. Consumers (dea-metamodel first, Phase 2) listen for
-# repository_dispatch type `opendeam-model-changed` to regenerate their
-# derived artifacts (entity-graph.json → PUML → SVG → pages → viewers).
-#
-# PHASE 2 WIRING: active as of v0.2.0 — secrets.MODEL_SYNC_TOKEN (PAT, repo
-# scope on the org) is configured and dea-metamodel has its receiver workflow
-# (repository_dispatch: opendeam-model-changed). The push trigger below fires
-# only when the model or VERSION changes on main.
-
+# The metamodel receives model-change notifications from main. Catalogue
+# consumers receive allocation-projection events only for published model
+# releases, so every consumer can check out an immutable model tag.
 on:
   workflow_dispatch:
+    inputs:
+      model_ref:
+        description: Published immutable OpenDEAM tag to replay (for example v0.9.3)
+        required: true
+        type: string
   push:
     branches: [main]
     paths:
       - "model/**"
       - "VERSION"
+  release:
+    types: [published]
 
 jobs:
-  dispatch:
+  dispatch-metamodel:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - name: Dispatch to dea-metamodel
+      - name: Dispatch model change to dea-metamodel
         uses: peter-evans/repository-dispatch@v3
         with:
           token: ${{ secrets.MODEL_SYNC_TOKEN }}
           repository: technehub-labs/dea-metamodel
           event-type: opendeam-model-changed
           client-payload: >-
-            {"model_version": "${{ github.sha }}",
-             "ref": "${{ github.ref }}"}
+            {"model_commit_sha": "${{ github.sha }}",
+             "ref": "${{ github.ref }}",
+             "source_run_id": "${{ github.run_id }}"}
+
+  dispatch-catalogue-consumers:
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve published model ref
+        id: release
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            echo "model_ref=${{ github.event.release.tag_name }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "model_ref=${{ inputs.model_ref }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out the released OpenDEAM model
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.release.outputs.model_ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pyyaml
+
+      - name: Dispatch allocation projection to registered consumers
+        env:
+          MODEL_SYNC_TOKEN: ${{ secrets.MODEL_SYNC_TOKEN }}
+        run: |
+          MODEL_COMMIT_SHA="$(git rev-parse HEAD)"
+          python3 scripts/dispatch_catalogue_consumers.py \
+            --model-ref "${{ steps.release.outputs.model_ref }}" \
+            --model-commit-sha "$MODEL_COMMIT_SHA" \
+            --source-run-id "$GITHUB_RUN_ID" \
+            --report catalogue-dispatch-report.json
+
+      - name: Publish per-consumer dispatch report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalogue-dispatch-report-${{ github.run_id }}
+          path: catalogue-dispatch-report.json
+          if-no-files-found: ignore
