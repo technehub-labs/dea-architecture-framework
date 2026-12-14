@@ -7,6 +7,10 @@ ADRs (`docs/ADRs/`).
 
 ## [Unreleased]
 
+### CR-AR-FMWK-17: Role Status Promotion (ROL)
+
+Promotes `dea:entity-role` from `planned` to `existing`. The Role catalogue now publishes 1,252 canonical records (`dea-catalog-roles` PR #46 merged), so the root-model lifecycle no longer reflects a merely planned catalogue. This is a one-line forward lifecycle transition under ADR-0002 D5; no ADR is required. PATCH `VERSION`/`model.version` 0.9.1 → 0.9.2. The consumer pointer is regenerated through the existing fan-out chain, never hand-edited.
+
 ### CR-AR-FMWK-16: Stakeholder Status Promotion (SH)
 
 One-line promotion `scaffold` -> `existing` for dea:entity-stakeholder: the Stakeholders catalog landed its first canonical tranche on 2026-11-08 (11 records — 3 organisation/governance/community capacities + 8 regulators one-to-one with the regulations catalog's eight active records; `dea-catalog-stakeholders` CR-CATALOG-STRUCT-14, PR #17, all five workflows green), resolving the `check_catalog_index_matches_model` stale-scaffold warning (`scaffold` with `canonical > 0` signals stale model status). ADR-0002 D5 forward transition — PR-only, no ADR. VERSION/model.version PATCH 0.9.0 -> 0.9.1 (CR-AR-FMWK-14 one-line-promotion precedent). Companion metamodel promotion CR-MET-021.
