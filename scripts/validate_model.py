@@ -2,8 +2,8 @@
 """Validate model/opendeam-model.yaml — schema + referential integrity.
 
 v0.2.0 (ADR-0002): measurement is an orthogonal dimension, not a layer.
-Entities without a `layer` are dimension entities (e.g. MTR) and are checked
-against scope_layers rules instead of layer/building_block containment.
+Entities without a `layer` are dimension entities (e.g. MTR, CON) and must
+name a declared orthogonal allocator via `dimension`, plus valid scope_layers.
 
 Checks beyond JSON Schema:
   1. Layer IDs are unique and sequential (L1..Ln).
