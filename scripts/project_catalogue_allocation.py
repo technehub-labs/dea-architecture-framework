@@ -6,10 +6,6 @@ their catalogue identity, status, descriptive content, links, and CATALOG.yaml.
 This tool updates only the allocation-bearing metamodel block and optional
 multi-entity entities list; it never writes to a consumer repository.
 
-Usage:
-  python3 scripts/project_catalogue_allocation.py --model model/opendeam-model.yaml --pointer path/to/metamodel-pointer.yaml --catalog-repo dea-catalog-roles
-  python3 scripts/project_catalogue_allocation.py ... --check
-
 A dimension-allocated entity must explicitly declare dimension in the root
 model. scope_layers alone is not sufficient to infer which orthogonal
 allocator owns it. Until that source-model field is present, projection fails
@@ -27,10 +23,10 @@ from typing import Any
 import yaml
 
 VIEWER_BASE = "https://technehub-labs.github.io/metamodel/?entity="
-
 ALLOCATION_FIELDS = {
-    "entity_id", "class_alias", "display_name", "layer", "building_block",
-    "dimension", "scope_layers", "discriminator", "lifecycle_status",
+    "version", "entity_id", "class_alias", "display_name", "layer",
+    "building_block", "dimension", "scope_layers", "discriminator",
+    "lifecycle_status", "abstract", "realized_in_layers",
 }
 
 
@@ -73,10 +69,11 @@ def _project_entity(entity: dict[str, Any], prior: dict[str, Any] | None = None)
     projected["display_name"] = entity.get("display_name", alias)
 
     if entity.get("abstract") is True:
-        if "layer" in entity or "building_block" in entity or "scope_layers" in entity:
-            raise ProjectionError(
-                f"{entity_id}: abstract allocation cannot be projected as a concrete layer/dimension"
-            )
+        # Abstract kernels are realized by specializations. Their consumer
+        # pointer must not claim a concrete layer or orthogonal dimension.
+        projected["abstract"] = True
+        if entity.get("realized_in_layers"):
+            projected["realized_in_layers"] = list(entity["realized_in_layers"])
     elif "layer" in entity:
         if not entity.get("building_block"):
             raise ProjectionError(f"{entity_id}: layer allocation has no building_block")
@@ -97,9 +94,8 @@ def _project_entity(entity: dict[str, Any], prior: dict[str, Any] | None = None)
 
     if entity.get("discriminator"):
         projected["discriminator"] = entity["discriminator"]
-
-    # Root-model lifecycle remains distinct from the catalogue-owned status.
     if entity.get("status"):
+        # Do not map root lifecycle onto catalogue-owned catalog.status.
         projected["lifecycle_status"] = entity["status"]
 
     projected.setdefault("viewer_url", f"{VIEWER_BASE}{alias}")
@@ -137,7 +133,6 @@ def project_pointer(model: dict[str, Any], pointer: dict[str, Any], catalog_repo
         for entity in selected
     ]
 
-    # Retain the established primary + additional-entities pointer contract.
     result["metamodel"] = {"version": f"v{model_version}", **projected[0]}
     if len(projected) > 1:
         result["entities"] = projected[1:]
@@ -159,6 +154,7 @@ def render_pointer(pointer: dict[str, Any], source_version: str) -> str:
 def run(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, default=Path("model/opendeam-model.yaml"))
+    parser.add_argument("--version-file", type=Path, default=None)
     parser.add_argument("--pointer", type=Path, required=True)
     parser.add_argument("--catalog-repo", required=True, help="Catalogue repo slug or owner/repo")
     parser.add_argument("--check", action="store_true", help="Fail if the pointer is not current")
@@ -169,6 +165,13 @@ def run(argv: list[str] | None = None) -> int:
         model = _load_yaml(args.model)
         pointer = _load_yaml(args.pointer)
         version = str(model["model"]["version"])
+        version_file = args.version_file or (args.model.parent.parent / "VERSION")
+        if version_file.is_file():
+            pinned_version = version_file.read_text(encoding="utf-8").strip()
+            if pinned_version != version:
+                raise ProjectionError(
+                    f"model.version {version} does not match VERSION file {pinned_version}"
+                )
         projected = project_pointer(model, pointer, args.catalog_repo)
         rendered = render_pointer(projected, version)
         current = args.pointer.read_text(encoding="utf-8")
