@@ -76,13 +76,13 @@ def test_dispatch_sends_one_event_per_prepared_consumer_and_reports_unprepared()
         calls.append((request.full_url, request.method, request.data))
         if request.full_url.endswith("/repos/technehub-labs/dea-catalog-roles"):
             return FakeResponse(200)
-        if request.full_url.endswith("/repos/technehub-labs/dea-catalog-roles/contents/.github/workflows/opendeam-projection.yml?ref=main"):
+        if request.full_url.endswith("/repos/technehub-labs/dea-catalog-roles/contents/.github/workflows/opendeam-projection.yml"):
             return FakeResponse(200)
         if request.full_url.endswith("/repos/technehub-labs/dea-catalog-roles/dispatches"):
             return FakeResponse(204)
         if request.full_url.endswith("/repos/technehub-labs/dea-catalog-skills"):
             return FakeResponse(200)
-        if request.full_url.endswith("/repos/technehub-labs/dea-catalog-skills/contents/.github/workflows/opendeam-projection.yml?ref=main"):
+        if request.full_url.endswith("/repos/technehub-labs/dea-catalog-skills/contents/.github/workflows/opendeam-projection.yml"):
             from urllib.error import HTTPError
             raise HTTPError(request.full_url, 404, "not found", {}, BytesIO(b""))
         raise AssertionError(request.full_url)
