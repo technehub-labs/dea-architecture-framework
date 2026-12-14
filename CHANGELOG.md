@@ -7,6 +7,19 @@ ADRs (`docs/ADRs/`).
 
 ## [Unreleased]
 
+### CR-AR-FMWK-20: Catalogue Consumer Registration and Release Fan-Out
+
+Derives the catalogue consumer set from distinct non-null `catalog_repo`
+allocations in the root model and dispatches one versioned allocation event
+per prepared consumer on release publication. The event separates semantic
+model version, published model ref, resolved commit SHA, source run ID and
+target repository; it carries the sorted entity IDs assigned to that consumer.
+Prepared receivers are detected before dispatch, and each consumer is recorded
+as dispatched, unprepared, missing or failed in a per-run JSON artifact.
+Manual workflow dispatch supports retry against an already published tag.
+The existing metamodel push notification remains separate. No root-model
+semantics or model version change.
+
 ### CR-AR-FMWK-19: Independent Consumer Release-Pin Validation
 
 Strengthens the reusable consumer workflow so pointer version, checked-out model version, and workflow model_ref must agree, and the pinned release must equal the current approved OpenDEAM VERSION on main. A deliberately older pin is accepted only through an explicit, reviewed, expiring `.opendeam-pin-exception.yaml` carrying the pinned version, reason, approver, expiry date, and change reference. Adds unit tests for stale matching pins, mismatched pointer/ref, invalid and expired exceptions, and current-release success. No model semantics or model version change.

@@ -2,7 +2,7 @@
 
 > **OpenDEAM (Open Digital Enterprise Architecture Model)** is the root authority for the TechNeHub Labs DEA architecture: layers, building blocks, entity allocation, and relationships.
 
-[![Model Version](https://img.shields.io/badge/OpenDEAM-v0.8.0--alpha-2DD4BF?style=flat-square)](./VERSION)
+[![Model Version](https://img.shields.io/badge/OpenDEAM-v0.9.3-2DD4BF?style=flat-square)](./VERSION)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square)](LICENSE)
 
 ## What this is
@@ -26,7 +26,7 @@ Everything else in the organisation — `dea-metamodel` schemas and viewer graph
 | **L4** | Digital & Intelligence | Data & Brain | 11 |
 | **L5** | Technology & Execution | Systems & Infra | 11 |
 
-Plus 14 dimension entities (13 Metric-programme entities + `Concept`) allocated to the orthogonal dimensions below, not to any layer — 80 first-level entities in total (v0.8.0).
+Plus 14 dimension entities (13 Metric-programme entities + `Concept`) allocated to the orthogonal dimensions below, not to any layer — 81 first-level entities in total (v0.9.3).
 
 Plus two orthogonal dimensions: the **Measurement Dimension** (`Performance Metric` — measurable entities declare `measured_by`, metrics declare `scope_layers`; ADR-0002 D1) and **AI & Automation Governance** (AI-driven entities may declare `governed_by: [Risk/Control/Regulation]`; ADR-0003 D6). See the ADRs for why these are dimensions, not layers.
 
@@ -47,9 +47,9 @@ Consumers pin a model **tag** and validate against it:
 # In a consumer repo's workflow (e.g. dea-catalog-processes)
 jobs:
   allocation:
-    uses: technehub-labs/dea-architecture-framework/.github/workflows/validate-against-model.yml@v0.8.0
+    uses: technehub-labs/dea-architecture-framework/.github/workflows/validate-against-model.yml@6c527202c9ca6165fab82eb5520d85b4c0b784d5
     with:
-      model_ref: v0.8.0
+      model_ref: v0.9.3
       pointer_file: metamodel-pointer.yaml
 ```
 
@@ -69,7 +69,7 @@ See [`docs/ADRs/`](docs/ADRs/) — 0001 governance · 0002 structural upgrade (v
 ## Downstream sync status (2026-10-27)
 
 - **v0.8.0 (ADR-0007, CR-AR-FMWK-12)** promoted the 10 CR-004 Core anchors: 5 abstract kernels (AE, BEH, SRV, INF, ORG) + 5 concrete entities (DEC, OUT, REQ, CST, CHG); 8 existing entities re-parented via `specializes`. 80 entities, 118 relationships. **v0.7.7** consolidated the lifecycle truth-up and Metric programme (CR-AR-FMWK-06..11).
-- **Consumed downstream by `dea-metamodel`**: the fan-out dispatch (`fan-out.yml` → `opendeam-model-changed` receiver) fires on every model/VERSION change on main; the metamodel regenerates derived artifacts and the T2 catalog pointers regenerate from its fan-out.
+- **Consumed downstream by `dea-metamodel`**: the fan-out dispatch (`fan-out.yml` → `opendeam-model-changed` receiver) fires on every model/VERSION change on main; the metamodel regenerates derived artifacts and the catalogue pointers regenerate from the root-model release fan-out.
 - **Known pin drift, documented not silent:** T2 catalog `metamodel-pointer.yaml` files pin older tags (auto-generated, do-not-edit). They regenerate from the sync chain when it processes the release — not by hand-edit in catalog repos.
 
 ## Repository map
