@@ -17,7 +17,7 @@ jobs:
       - name: Validate OpenDEAM model (schema + integrity)
         run: python3 scripts/validate_model.py
       - name: Test catalogue allocation projection
-        run: PYTHONPATH=scripts pytest -q tests/test_project_catalogue_allocation.py tests/test_validate_dimension_allocations.py
+        run: PYTHONPATH=scripts pytest -q tests/test_project_catalogue_allocation.py tests/test_validate_dimension_allocations.py tests/test_validate_consumer_release_pin.py
 
   catalog-smoke-test:
     # CR-CATALOG-STRUCT-07c: detect drift between model status and
