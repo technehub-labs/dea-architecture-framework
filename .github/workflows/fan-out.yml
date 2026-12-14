@@ -70,7 +70,7 @@ jobs:
             exit 1
           fi
           git -C release-model show-ref --verify --quiet "refs/tags/$MODEL_REF"
-          GH_TOKEN="${{ github.token }}" gh release view "$MODEL_REF" --json isDraft --jq 'select(.isDraft == false)' >/dev/null
+          GH_TOKEN="${{ github.token }}" gh release view "$MODEL_REF" --repo technehub-labs/dea-architecture-framework --json isDraft --jq 'select(.isDraft == false)' >/dev/null
 
       - uses: actions/setup-python@v5
         with:
