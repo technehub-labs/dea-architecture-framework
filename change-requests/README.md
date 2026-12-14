@@ -3,8 +3,8 @@
 This directory tracks formal change requests (CRs) for `technehub-labs/dea-architecture-framework`.
 
 | CR | Title | Status | Notes |
+|---|---|---|---| 
 | [CR-AR-FMWK-20](CR-AR-FMWK-20-catalogue-consumer-fanout.md) | Catalogue Consumer Registration and Release Fan-Out | Proposed (this PR) | Derives consumers from root allocations; dispatches one versioned event per prepared catalogue on release publication; records dispatched, unprepared, missing and failed outcomes; supports replay against a published tag. No model semantics/version change. |
-|---|---|---|---|
 | [CR-AR-FMWK-19](CR-AR-FMWK-19-independent-consumer-release-pin-validation.md) | Independent Consumer Release-Pin Validation | Proposed (this PR) | Consumer pointer version, checked-out model ref/version, and current approved OpenDEAM VERSION must agree. Older pins require a reviewed, expiring exception file. No root-model version change. |
 | [CR-AR-FMWK-18](CR-AR-FMWK-18-explicit-orthogonal-dimension-allocation.md) | Explicit Orthogonal Dimension Allocation | Proposed (this PR) | Adds explicit allocator identity to all dimension-allocated entities: CON → `semantic-dimension`; MTR and the twelve measurement entities → `measurement-dimension`. Schema + validator require a registered allocator and reject missing, unknown, or layer-inappropriate values. Clarifies existing ADR-0002 D1 / ADR-0004 D2 semantics; PATCH 0.9.2 → 0.9.3. |
 | [CR-AR-FMWK-17](CR-AR-FMWK-17-role-status-promotion.md) | Role Status Promotion (ROL) | Proposed (this PR) | Promotes `dea:entity-role` from `planned` to `existing` after 1,252 canonical Role records were published; PATCH 0.9.1 → 0.9.2. |
