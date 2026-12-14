@@ -2,8 +2,8 @@
 """Validate model/opendeam-model.yaml — schema + referential integrity.
 
 v0.2.0 (ADR-0002): measurement is an orthogonal dimension, not a layer.
-Entities without a `layer` are dimension entities (e.g. MTR) and are checked
-against scope_layers rules instead of layer/building_block containment.
+Entities without a `layer` are dimension entities (e.g. MTR, CON) and must
+name a declared orthogonal allocator via `dimension`, plus valid scope_layers.
 
 Checks beyond JSON Schema:
   1. Layer IDs are unique and sequential (L1..Ln).
@@ -43,6 +43,34 @@ SCHEMA = BASE / "schemas" / "opendeam-model.schema.json"
 VERSION = BASE / "VERSION"
 
 
+def dimension_allocation_errors(model: dict) -> list[str]:
+    """Require every dimension allocation to name a declared orthogonal allocator."""
+    allocators = model.get("architecture", {}).get("orthogonal_allocators", [])
+    allocator_ids = {
+        allocator.get("id")
+        for allocator in allocators
+        if isinstance(allocator, dict) and isinstance(allocator.get("id"), str)
+    }
+    errors: list[str] = []
+    for entity in model.get("allocation", {}).get("entities", []):
+        alias = entity.get("class_alias", "<unknown>")
+        if "layer" not in entity:
+            dimension = entity.get("dimension")
+            if not isinstance(dimension, str) or not dimension:
+                errors.append(
+                    f"integrity: {alias} is a dimension entity and must declare dimension"
+                )
+            elif dimension not in allocator_ids:
+                errors.append(
+                    f"integrity: {alias} references unknown orthogonal allocator {dimension}"
+                )
+        elif "dimension" in entity:
+            errors.append(
+                f"integrity: {alias} is layer-allocated but declares dimension {entity['dimension']}"
+            )
+    return errors
+
+
 def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
@@ -76,6 +104,9 @@ def main() -> int:
     for dup in {i for i in ids if ids.count(i) > 1}:
         errors.append(f"integrity: duplicate entity_id {dup}")
     by_alias = {e["class_alias"]: e for e in entities}
+
+    # 2b. Dimension allocations must resolve to a declared orthogonal allocator.
+    errors.extend(dimension_allocation_errors(model))
 
     # 3. Entity layer + building_block (dimension entities exempt)
     for e in entities:

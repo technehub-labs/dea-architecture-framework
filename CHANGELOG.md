@@ -7,6 +7,10 @@ ADRs (`docs/ADRs/`).
 
 ## [Unreleased]
 
+### CR-AR-FMWK-18: Explicit Orthogonal Dimension Allocation
+
+Makes the owning orthogonal allocator explicit on every dimension-allocated entity: `CON` uses `semantic-dimension`; `MTR` and the twelve measurement-programme entities use `measurement-dimension`. Extends the allocation schema and model validator to require the field for dimension entities, reject it on layer-allocated entities, and resolve every value against `architecture.orthogonal_allocators`. Adds negative controls for missing and unknown allocator IDs. This clarifies existing allocator semantics established by ADR-0002 D1 and ADR-0004 D2; no new allocator or entity reallocation is introduced. PATCH 0.9.2 → 0.9.3.
+
 ### CR-AR-FMWK-17: Role Status Promotion (ROL)
 
 Promotes `dea:entity-role` from `planned` to `existing`. The Role catalogue now publishes 1,252 canonical records (`dea-catalog-roles` PR #46 merged), so the root-model lifecycle no longer reflects a merely planned catalogue. This is a one-line forward lifecycle transition under ADR-0002 D5; no ADR is required. PATCH `VERSION`/`model.version` 0.9.1 → 0.9.2. The consumer pointer is regenerated through the existing fan-out chain, never hand-edited.

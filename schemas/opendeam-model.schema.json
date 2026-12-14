@@ -232,6 +232,8 @@
               "display_name",
               "status"
             ],
+            "if": { "required": ["scope_layers"] },
+            "then": { "required": ["dimension"] },
             "properties": {
               "entity_id": {
                 "type": "string",
@@ -251,6 +253,11 @@
               "building_block": {
                 "type": "string",
                 "pattern": "^L[0-9]+-[a-z-]+$"
+              },
+              "dimension": {
+                "type": "string",
+                "minLength": 1,
+                "description": "ID of the orthogonal allocator that owns this dimension allocation; must resolve to architecture.orthogonal_allocators[].id."
               },
               "status": {
                 "type": "string",
