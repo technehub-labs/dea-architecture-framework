@@ -5,7 +5,7 @@ from io import BytesIO
 
 import pytest
 
-from catalogue_consumer_dispatch import build_payload, collect_consumers, dispatch_consumers
+from dispatch_catalogue_consumers import build_payload, collect_consumers, dispatch_consumers
 
 
 def sample_model():
