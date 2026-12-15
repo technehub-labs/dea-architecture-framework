@@ -54,18 +54,25 @@ The framework defines five architecture layers, L1–L5. Each layer has a define
 
 ```mermaid
 flowchart TB
-  L1["L1 · ECOSYSTEM & VALUE NETWORK<br/>External exchange surface<br/>External Parties · Value Flows · Experience Points<br/>Collaboration Agreements · Ecosystem Platforms"]
-  L2["L2 · STRATEGIC & GOVERNANCE<br/>Intent and rules<br/>Strategic Intent · Tenets & Guardrails · Patterns & Blueprints<br/>Risk & Compliance · Innovation & Foresight"]
-  L3["L3 · BUSINESS OPERATING MODEL<br/>Internal organisation and work<br/>Work Organization · Value Delivery · Business Information<br/>Service Offerings · People, Skills & Culture · Enterprise Resources"]
-  L4["L4 · DIGITAL & INTELLIGENCE<br/>Digital representation and intelligence<br/>Digital Trust · Data Foundation · Data Products · Intelligence<br/>Events & Streams · Model Operations · Information & Knowledge"]
-  L5["L5 · TECHNOLOGY & EXECUTION<br/>Execution substrate<br/>Systems & Applications · Integration<br/>Infrastructure & Platforms · Technology Portfolio"]
-  L1 --> L2 --> L3 --> L4 --> L5
-  M["Cross-cutting structures<br/>Measurement · Semantic Dimension · AI & Automation Governance<br/>ECF 7×7 classification"]
-  M -. "applies across / classifies" .-> L1
-  M -.-> L2
-  M -.-> L3
-  M -.-> L4
-  M -.-> L5
+  subgraph LAYERS["OpenDEAM architecture · L1–L5"]
+    direction TB
+    L1["L1 · ECOSYSTEM & VALUE NETWORK<br/>External exchange surface<br/>External Parties · Value Flows · Experience Points<br/>Collaboration Agreements · Ecosystem Platforms"]
+    L2["L2 · STRATEGIC & GOVERNANCE<br/>Intent and rules<br/>Strategic Intent · Tenets & Guardrails · Patterns & Blueprints<br/>Risk & Compliance · Innovation & Foresight"]
+    L3["L3 · BUSINESS OPERATING MODEL<br/>Internal organisation and work<br/>Work Organization · Value Delivery · Business Information<br/>Service Offerings · People, Skills & Culture · Enterprise Resources"]
+    L4["L4 · DIGITAL & INTELLIGENCE<br/>Digital representation and intelligence<br/>Digital Trust · Data Foundation · Data Products · Intelligence<br/>Events & Streams · Model Operations · Information & Knowledge"]
+    L5["L5 · TECHNOLOGY & EXECUTION<br/>Execution substrate<br/>Systems & Applications · Integration<br/>Infrastructure & Platforms · Technology Portfolio"]
+    L1 ~~~ L2
+    L2 ~~~ L3
+    L3 ~~~ L4
+    L4 ~~~ L5
+  end
+  subgraph CROSS["Cross-cutting structures"]
+    direction LR
+    M["Measurement Dimension"]
+    S["Semantic Dimension"]
+    G["AI & Automation Governance"]
+  end
+  ECF["Enterprise Concept Framework<br/>7×7 domain × stage classification<br/>Owned by dea-metaframework"]
 ```
 
 The vertical arrangement communicates the architecture's framing logic. It does not imply that every entity in one layer has a direct relationship to the layer immediately below it. The model's explicit relationship registry defines the actual connections.
