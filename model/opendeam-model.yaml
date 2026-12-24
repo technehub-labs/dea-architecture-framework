@@ -1,7 +1,7 @@
 model:
   name: 'OpenDEAM: Open Digital Enterprise Architecture Model'
   id: opendeam
-  version: 0.9.3
+  version: 0.9.4
   status: alpha
   owner_repo: technehub-labs/dea-architecture-framework
   axiom: An enterprise is any bounded entity that persists by exchanging value with its environment.
@@ -1026,7 +1026,7 @@ allocation:
     class_alias: MMT
     display_name: Measurement
     status: planned
-    catalog_repo: null
+    catalog_repo: dea-catalog-measurements
     dimension: measurement-dimension
     scope_layers:
     - L1
@@ -1040,7 +1040,7 @@ allocation:
     class_alias: MOBS
     display_name: Measurement Observation
     status: planned
-    catalog_repo: null
+    catalog_repo: dea-catalog-measurements
     dimension: measurement-dimension
     scope_layers:
     - L1
@@ -1068,7 +1068,7 @@ allocation:
     class_alias: BSL
     display_name: Baseline
     status: planned
-    catalog_repo: null
+    catalog_repo: dea-catalog-measurements
     dimension: measurement-dimension
     scope_layers:
     - L1
@@ -1082,7 +1082,7 @@ allocation:
     class_alias: PTG
     display_name: Performance Target
     status: planned
-    catalog_repo: null
+    catalog_repo: dea-catalog-measurements
     dimension: measurement-dimension
     scope_layers:
     - L1
