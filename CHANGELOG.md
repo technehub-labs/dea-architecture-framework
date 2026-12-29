@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### CR-AR-FMWK-22: Allocate the EcosystemActor catalogue
+
+Allocates the L1 EcosystemActor entity (EA) to the dedicated
+`dea-catalog-ecosystem-actors` consumer while retaining its existing
+L1 / L1-external-parties placement and `planned` lifecycle status.
+The catalogue remains empty; record admission, Party identity, migration
+and cutover require separate governed decisions. OpenDEAM advances
+from 0.9.4 to 0.9.5. The consumer pointer is generated from the immutable
+published model release through the canonical allocation receiver.
+
+## [Unreleased]
+
 ### CR-AR-FMWK-21: Allocate the measurement runtime catalogue
 
 Allocates Measurement (MMT), MeasurementObservation (MOBS), Baseline (BSL)
