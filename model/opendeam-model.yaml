@@ -1,7 +1,7 @@
 model:
   name: 'OpenDEAM: Open Digital Enterprise Architecture Model'
   id: opendeam
-  version: 0.9.4
+  version: 0.9.5
   status: alpha
   owner_repo: technehub-labs/dea-architecture-framework
   axiom: An enterprise is any bounded entity that persists by exchanging value with its environment.
@@ -244,7 +244,7 @@ allocation:
     layer: L1
     building_block: L1-external-parties
     status: planned
-    catalog_repo: null
+    catalog_repo: dea-catalog-ecosystem-actors
     description: External party that actively exchanges value with the enterprise:supplier, customer,
       regulator, partner.
   - entity_id: dea:entity-journey-touchpoint
